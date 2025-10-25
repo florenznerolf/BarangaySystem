@@ -1,95 +1,156 @@
 <?php
-    
-   error_reporting(E_ALL ^ E_WARNING);
-   ini_set('display_errors',0);
-   require('classes/resident.class.php');
-   $userdetails = $bmis->get_userdata();
-   $bmis->validate_admin();
-   $view = $residentbmis->view_resident();
-   $residentbmis->create_resident();
-   $residentbmis->update_resident();
-   $residentbmis->delete_resident();
-   
+    error_reporting(E_ALL ^ E_WARNING);
+    ini_set('display_errors', 0);
+    require('classes/resident.class.php');
 
-   $rescount = $residentbmis->count_resident();
-   $rescountm = $residentbmis->count_male_resident();
-   $rescountf = $residentbmis->count_female_resident();
-   $rescountfh = $residentbmis->count_head_resident();
-   $rescountfm = $residentbmis->count_member_resident();
-   
+    $userdetails = $residentbmis->get_userdata();
+    $residentbmis->validate_admin();
+
+    $residents = $residentbmis->view_pending_residents();
+
+    if (isset($_GET['approve'])) {
+        $residentbmis->approve_resident($_GET['approve']);
+        echo "<script>alert('Resident Approved!'); window.location='admn_staff_residentapproval.php';</script>";
+    }
+
+    if (isset($_GET['reject'])) {
+        $residentbmis->reject_resident($_GET['reject']);
+        echo "<script>alert('Resident Rejected and Removed!'); window.location='admn_staff_residentapproval.php';</script>";
+    }
 ?>
 
-<?php 
-    include('dashboard_sidebar_start.php');
-?>
+<?php include('dashboard_sidebar_start.php'); ?>
+
 <style>
     .input-icons i {
         position: absolute;
+        color: #007bff;
     }
-        
+
     .input-icons {
         width: 30%;
-        margin-bottom: 20px;
+        margin-bottom: 10px;
         margin-left: 34%;
     }
-        
+
     .icon {
         padding: 10px;
         min-width: 40px;
+        text-align: center;
     }
 
-    .search{
+    .form-control {
         text-align: center;
+        border-radius: 30px;
+    }
+
+    .btn {
+        border-radius: 30px;
+        font-size: 17px;
+    }
+
+    h1 {
+        font-weight: 600;
+        color: #212529;
+    }
+
+    .table {
+        background-color: #fff;
+        border-radius: 15px;
+        overflow: hidden;
+        text-align: center;
+    }
+
+    .table th {
+        background-color: #e0f3ff;
+        color: #004085;
+    }
+
+    .btn-success, .btn-danger {
+        border-radius: 20px;
+        padding: 5px 12px;
+    }
+
+    .badge {
+        font-size: 0.9rem;
+        padding: 6px 10px;
+        border-radius: 10px;
+    }
+
+    .no-data {
+        color: gray;
+        font-style: italic;
     }
 </style>
 
-    <!-- Begin Page Content -->
-    <div class="container-fluid">
-        <h1 class="mb-4 text-center">Registration Approval Request</h1>
+<!-- Begin Page Content -->
+<div class="container-fluid">
 
-        <hr>
-        <br>
+    <!-- Page Heading -->
+    <div class="row"> 
+        <div class="col text-center"> 
+            <h1>Resident Approvals</h1>
+        </div>
+    </div>
 
-        <!-- Page Heading -->
-                    
-    
+    <hr>
+    <br><br>
 
-        <div class="col-md-12">
-			<form method="POST" action="">
-				<div class="input-icons" >
+    <div class="row">
+        <div class="col">
+            <form method="POST">
+                <div class="input-icons">
                     <i class="fa fa-search icon"></i>
-					<input type="search" class="form-control search" name="keyword" style="border-radius: 30px;" value="" required=""/>
+                    <input type="search" class="form-control" name="keyword" placeholder="Search resident..." required="">
                 </div>
-                    <button class="btn btn-success" name="search_resident" style="width: 90px; font-size: 17px; border-radius:30px; margin-left:41.5%;">Search</button>
-					<a href="admn_resident_crud.php" class="btn btn-info" style="width: 90px; font-size: 17px; border-radius:30px;">Reload</a>
-				
-			</form>
-			<br />
+                <button class="btn btn-success" name="search_resident" style="width: 90px; margin-left:41.5%;">Search</button>
+                <a href="admn_staff_residentapproval.php" class="btn btn-info" style="width: 90px;">Reload</a>
+            </form>
             <br>
-		<?php 
-            include('search_resident.php');
-        ?>
-	</div>
+        </div>
+    </div>
 
+    <br>
 
-    
-    <!-- /.container-fluid -->
-    
+    <div class="row"> 
+        <div class="col-md-12"> 
+            <table class="table table-bordered table-hover shadow-sm align-middle">
+                <thead class="table-info">
+                    <tr>
+                        <th>Action</th>
+                        <th>Resident ID</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Barangay</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if(!empty($residents)) { ?>
+                        <?php foreach($residents as $row) { ?>
+                            <tr>
+                                <td>
+                                    <a href="?approve=<?php echo $row['id_resident_pending']; ?>" class="btn btn-success btn-sm">Approve</a>
+                                    <a href="?reject=<?php echo $row['id_resident_pending']; ?>" class="btn btn-danger btn-sm">Reject</a>
+                                </td>
+                                <td><?php echo $row['id_resident_pending']; ?></td>
+                                <td><?php echo $row['lname'].", ".$row['fname']." ".$row['mi']; ?></td>
+                                <td><?php echo $row['email']; ?></td>
+                                <td><?php echo $row['brgy']; ?></td>
+                                <td><span class="badge bg-warning"><?php echo $row['approval_status']; ?></span></td>
+                            </tr>
+                        <?php } ?>
+                    <?php } else { ?>
+                        <tr><td colspan="6" class="no-data">No pending residents found.</td></tr>
+                    <?php } ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 <!-- End of Main Content -->
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.0.0/jquery.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-modal/2.2.6/js/bootstrap-modalmanager.min.js" integrity="sha512-/HL24m2nmyI2+ccX+dSHphAHqLw60Oj5sK8jf59VWtFWZi9vx7jzoxbZmcBeeTeCUc7z1mTs3LfyXGuBU32t+w==" crossorigin="anonymous"></script>
-<!-- responsive tags for screen compatibility -->
-<meta name="viewport" content="width=device-width, initial-scale=1 shrink-to-fit=no">
-<!-- custom css --> 
-<link href="../BarangaySystem/customcss/regiformstyle.css" rel="stylesheet" type="text/css">
-<!-- bootstrap css --> 
-<link href="../BarangaySystem/bootstrap/css/bootstrap.css" rel="stylesheet" type="text/css"> 
-<!-- fontawesome icons -->
 <script src="https://kit.fontawesome.com/67a9b7069e.js" crossorigin="anonymous"></script>
-<script src="../BarangaySystem/bootstrap/js/bootstrap.bundle.js" type="text/javascript"> </script>
 
-<?php 
-    include('dashboard_sidebar_end.php');
-?>
+<?php include('dashboard_sidebar_end.php'); ?>

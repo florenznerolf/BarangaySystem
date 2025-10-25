@@ -237,13 +237,6 @@
                                     </div>
                                 </div>
 
-                                <div class="form-group">
-                                    <label>Upload of Any Proof That You Live In Barangay 8 (Image or PDF)</label>
-                                    <input type="file" class="form-control" name="residency_proof" accept=".jpg,.jpeg,.png,.pdf" required>
-                                    <div class="valid-feedback">Valid.</div>
-                                    <div class="invalid-feedback">Please upload proof of resident in Barangay.</div>
-                                </div>
-
                                 <br>
                                 <input type="hidden" name="role" value="resident">
                                 <a style="width: 130px; margin-left:35%;" class="btn btn-danger" href="index.php">Back to Login</a>

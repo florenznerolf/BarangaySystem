@@ -1,149 +1,213 @@
 <?php 
+require_once('main.class.php');
 
-    require_once('main.class.php');
-    
+class ResidentClass extends BMISClass {
 
-    class ResidentClass extends BMISClass {
-        //------------------------------------ RESIDENT CRUD FUNCTIONS ----------------------------------------
+    //------------------------------------ RESIDENT CRUD FUNCTIONS ----------------------------------------
 
-            public function create_resident() {
-                if(isset($_POST['add_resident'])) {
-                    $email = $_POST['email'];
-                    $password = ($_POST['password']);
-                    $lname = $_POST['lname'];
-                    $fname = $_POST['fname'];
-                    $mi = $_POST['mi'];
-                    $age = $_POST['age'];
-                    $sex = $_POST['sex'];
-                    $status = $_POST['status'];
-                    $houseno = $_POST['houseno'];
-                    $street = $_POST['street'];
-                    $brgy = $_POST['brgy'];
-                    $municipal = $_POST['municipal'];
-                    $contact = $_POST['contact'];
-                    $bdate = $_POST['bdate'];
-                    $bplace = $_POST['bplace'];
-                    $nationality = $_POST['nationality'];
-                    $voter = $_POST['voter'];
-                    $familyrole = $_POST['family_role'];
-                    $role = $_POST['role'];
-                    $addedby = $_POST['addedby'];
+  public function create_resident() {
+    if(isset($_POST['add_resident'])) {
+        $email = $_POST['email'];
+        $password = ($_POST['password']);
+        $lname = $_POST['lname'];
+        $fname = $_POST['fname'];
+        $mi = $_POST['mi'];
+        $age = $_POST['age'];
+        $sex = $_POST['sex'];
+        $status = $_POST['status'];
+        $houseno = $_POST['houseno'];
+        $street = $_POST['street'];
+        $brgy = $_POST['brgy'];
+        $municipal = $_POST['municipal'];
+        $contact = $_POST['contact'];
+        $bdate = $_POST['bdate'];
+        $bplace = $_POST['bplace'];
+        $nationality = $_POST['nationality'];
+        $voter = $_POST['voter'];
+        $familyrole = $_POST['family_role'];
+        $role = $_POST['role'];
+        $addedby = "Self-Registered"; // default
 
-                    $min_age = 18;
-                    $max_age = 150;
+        $min_age = 18;
+        $max_age = 150;
 
-                    if ($this->check_resident($email) == 0 ) {
+        if ($this->check_resident($email) == 0 ) {
 
-                        if(!in_array( $age, range( $min_age, $max_age) ) ){
-                            $message1 = "Sorry, you are still underaged to register an account";
-                            echo "<script type='text/javascript'>alert('$message1');</script>";
-                            return(0);
-                        }
-        
-                    else {
-
-                        $connection = $this->openConn();
-                        $stmt = $connection->prepare("INSERT INTO tbl_resident ( `email`,`password`,`lname`,`fname`,
-                        `mi`, `age`, `sex`, `status`, `houseno`, `street`, `brgy`, `municipal`, `contact`, `bdate`, 
-                        `bplace`, `nationality`,`voter` ,`family_role`,
-                        `role`, `addedby`) VALUES ( ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?, ?, ?, ?, ?)");
-    
-                        $stmt->Execute([ $email, $password, $lname, $fname, $mi, $age, $sex, $status, 
-                        $houseno, $street, $brgy, $municipal, $contact, $bdate, $bplace, $nationality, $voter, $familyrole, $role, $addedby]);
-
-                        $message2 = "Account added, you can now continue logging in";
-                        echo "<script type='text/javascript'>alert('$message2');</script>";
-
-                        header("Refresh:0");
-                    }
-                }
-
-                else {
-                    echo "<script type='text/javascript'>alert('Email Account already exists');</script>";
-                }
-            }
-        }
-
-             
-        public function view_resident_with_email() {
-            $connection = $this->openConn();
-            $stmt = $connection->prepare("SELECT email FROM tbl_resident WHERE email IS NOT NULL AND email != ''");
-            $stmt->execute();
-            $view = $stmt->fetchAll(PDO::FETCH_ASSOC);
-            return $view;
-        }
-
-
-       public function view_resident(){
-            $connection = $this->openConn();
-            $stmt = $connection->prepare("SELECT * from tbl_resident");
-            $stmt->execute();
-            $view = $stmt->fetchAll();
-            return $view;
-        }
-        
-
-
-        public function update_resident() {
-            if (isset($_POST['update_resident'])) {
-                $id_resident = $_GET['id_resident'];
-                $email = $_POST['email'];
-                $password = ($_POST['password']);
-                $lname = $_POST['lname'];
-                $fname = $_POST['fname'];
-                $mi = $_POST['mi'];
-                $age = $_POST['age'];
-                $sex = $_POST['sex'];
-                $status = $_POST['status'];
-                $houseno = $_POST['houseno'];
-                $street = $_POST['street'];
-                $brgy = $_POST['brgy'];
-                $municipal = $_POST['municipal'];
-                $contact = $_POST['contact'];
-                $bdate = $_POST['bdate'];
-                $bplace = $_POST['bplace'];
-                $nationality = $_POST['nationality'];
-                $voter = $_POST['voter'];
-                $familyrole = $_POST['family_role'];
-                $role = $_POST['role'];
-                $addedby = $_POST['addedby'];
+            if(!in_array($age, range($min_age, $max_age))){
+                echo "<script>alert('Sorry, you are still underaged to register an account');</script>";
+                return(0);
+            } else {
 
                 $connection = $this->openConn();
-                $stmt = $connection->prepare("UPDATE tbl_resident SET `password` =?, `lname` =?, 
-                `fname` = ?, `mi` =?, `age` =?, `sex` =?, `status` =?, `email` =?, `houseno` =?, `street` =?,
-                `brgy` =?, `municipal` =?, `contact` =?,
-                `bdate` =?, `bplace` =?, `nationality` =?, `voter` =?, `family_role` =?, `role` =?, `addedby` =? WHERE `id_resident` = ?");
-                $stmt->execute([$password, $lname, $fname, $mi, $age, $sex, $status,$email, $houseno, 
-                $street, $brgy, $municipal,
-                $contact, $bdate, $bplace, $nationality, $voter, $familyrole, $role, $addedby, $id_resident]);
-                    
-                $message2 = "Resident Data Updated";
-                echo "<script type='text/javascript'>alert('$message2');</script>";
-                header("refresh: 0");
+                $stmt = $connection->prepare("INSERT INTO tbl_resident_pending 
+                (email,password,lname,fname,mi,age,sex,status,houseno,street,brgy,municipal,contact,bdate,bplace,nationality,voter,family_role,role,addedby,approval_status)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+
+                $stmt->execute([$email, $password, $lname, $fname, $mi, $age, $sex, $status,
+                $houseno, $street, $brgy, $municipal, $contact, $bdate, $bplace,
+                $nationality, $voter, $familyrole, $role, $addedby, 'Pending']);
+
+                echo "<script>alert('Your registration has been submitted for approval. Please wait for admin confirmation.'); window.location='index.php';</script>";
             }
+
+        } else {
+            echo "<script>alert('Email Account already exists');</script>";
         }
+    }
+}
 
-        public function delete_resident(){
-            $id_resident = $_POST['id_resident'];
 
-            if(isset($_POST['delete_resident'])) {
-                $connection = $this->openConn();
-                $stmt = $connection->prepare("DELETE FROM tbl_resident where id_resident = ?");
-                $stmt->execute([$id_resident]);
+    // ---------------------------- APPROVAL FUNCTIONS ----------------------------
 
-                $message2 = "Resident Data Deleted";
-                
-                echo "<script type='text/javascript'>alert('$message2');</script>";
-                header("Refresh:0");
-            }
+    public function approve_resident($id) {
+    $connection = $this->openConn();
+
+    // Get pending resident
+    $stmt = $connection->prepare("SELECT * FROM tbl_resident_pending WHERE id_resident_pending = ?");
+    $stmt->execute([$id]);
+    $resident = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($resident) {
+        // Move to approved table
+        $insert = $connection->prepare("
+            INSERT INTO tbl_resident 
+            (email, password, lname, fname, mi, age, sex, status, houseno, street, brgy, municipal, contact,
+             bdate, bplace, nationality, voter, family_role, role, addedby, approval_status)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+        ");
+        $insert->execute([
+            $resident['email'], $resident['password'], $resident['lname'], $resident['fname'], $resident['mi'],
+            $resident['age'], $resident['sex'], $resident['status'], $resident['houseno'], $resident['street'],
+            $resident['brgy'], $resident['municipal'], $resident['contact'], $resident['bdate'], $resident['bplace'],
+            $resident['nationality'], $resident['voter'], $resident['family_role'], $resident['role'],
+            $resident['addedby'], 'Approved'
+        ]);
+
+        // Delete from pending
+        $delete = $connection->prepare("DELETE FROM tbl_resident_pending WHERE id_resident_pending = ?");
+        $delete->execute([$id]);
+    }
+}
+
+public function reject_resident($id) {
+    $connection = $this->openConn();
+    $delete = $connection->prepare("DELETE FROM tbl_resident_pending WHERE id_resident_pending = ?");
+    $delete->execute([$id]);
+}
+
+
+   public function view_pending_residents() {
+    $connection = $this->openConn();
+    $stmt = $connection->prepare("SELECT * FROM tbl_resident_pending WHERE approval_status = 'Pending'");
+    $stmt->execute();
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+
+
+    public function view_approved_residents() {
+        $connection = $this->openConn();
+        $stmt = $connection->prepare("SELECT * FROM tbl_resident WHERE approval_status = 'Approved'");
+        $stmt->execute();
+        $view = $stmt->fetchAll();
+        return $view;
+    }
+
+    public function view_rejected_residents() {
+        $connection = $this->openConn();
+        $stmt = $connection->prepare("SELECT * FROM tbl_resident WHERE approval_status = 'Rejected'");
+        $stmt->execute();
+        $view = $stmt->fetchAll();
+        return $view;
+    }
+
+    // ---------------------------- EXISTING FUNCTIONS BELOW ----------------------------
+
+    public function count_document_status($status) {
+        try {
+            $stmt = $this->conn->prepare("SELECT COUNT(*) FROM tbl_document_requests WHERE status = :status");
+            $stmt->bindParam(':status', $status);
+            $stmt->execute();
+            $count = $stmt->fetchColumn();
+            return $count;
+        } catch(PDOException $e) {
+            return 0; 
         }
+    }
 
-    //-------------------------------- EXTRA FUNCTIONS FOR RESIDENT CLASS ---------------------------------
+    public function view_resident_with_email() {
+        $connection = $this->openConn();
+        $stmt = $connection->prepare("SELECT email FROM tbl_resident WHERE email IS NOT NULL AND email != ''");
+        $stmt->execute();
+        $view = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $view;
+    }
 
-    
+    public function view_resident(){
+        $connection = $this->openConn();
+        $stmt = $connection->prepare("SELECT * from tbl_resident");
+        $stmt->execute();
+        $view = $stmt->fetchAll();
+        return $view;
+    }
+
+    public function update_resident() {
+        if (isset($_POST['update_resident'])) {
+            $id_resident = $_GET['id_resident'];
+            $email = $_POST['email'];
+            $password = ($_POST['password']);
+            $lname = $_POST['lname'];
+            $fname = $_POST['fname'];
+            $mi = $_POST['mi'];
+            $age = $_POST['age'];
+            $sex = $_POST['sex'];
+            $status = $_POST['status'];
+            $houseno = $_POST['houseno'];
+            $street = $_POST['street'];
+            $brgy = $_POST['brgy'];
+            $municipal = $_POST['municipal'];
+            $contact = $_POST['contact'];
+            $bdate = $_POST['bdate'];
+            $bplace = $_POST['bplace'];
+            $nationality = $_POST['nationality'];
+            $voter = $_POST['voter'];
+            $familyrole = $_POST['family_role'];
+            $role = $_POST['role'];
+            $addedby = $_POST['addedby'];
+
+            $connection = $this->openConn();
+            $stmt = $connection->prepare("UPDATE tbl_resident SET `password` =?, `lname` =?, 
+            `fname` = ?, `mi` =?, `age` =?, `sex` =?, `status` =?, `email` =?, `houseno` =?, `street` =?,
+            `brgy` =?, `municipal` =?, `contact` =?,
+            `bdate` =?, `bplace` =?, `nationality` =?, `voter` =?, `family_role` =?, `role` =?, `addedby` =? WHERE `id_resident` = ?");
+            $stmt->execute([$password, $lname, $fname, $mi, $age, $sex, $status, $email, $houseno, 
+            $street, $brgy, $municipal, $contact, $bdate, $bplace, $nationality, $voter, $familyrole, $role, $addedby, $id_resident]);
+
+            $message2 = "Resident Data Updated";
+            echo "<script type='text/javascript'>alert('$message2');</script>";
+            header("refresh: 0");
+        }
+    }
+
+    public function delete_resident(){
+        $id_resident = $_POST['id_resident'];
+
+        if(isset($_POST['delete_resident'])) {
+            $connection = $this->openConn();
+            $stmt = $connection->prepare("DELETE FROM tbl_resident where id_resident = ?");
+            $stmt->execute([$id_resident]);
+
+            $message2 = "Resident Data Deleted";
+            echo "<script type='text/javascript'>alert('$message2');</script>";
+            header("Refresh:0");
+        }
+    }
+
+//-------------------------------- EXTRA FUNCTIONS FOR RESIDENT CLASS ---------------------------------
 
 
-    public function get_single_resident($id_resident){
+
+public function get_single_resident($id_resident){
 
         $id_resident = $_GET['id_resident'];
         

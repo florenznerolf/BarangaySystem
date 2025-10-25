@@ -109,7 +109,8 @@ class BMISClass {
             session_start();
         }
 
-        return $_SESSION['userdata'];
+        return isset($_SESSION['userdata']) ? $_SESSION['userdata'] : null;
+
 
         //eto naman i ch check niya kung yung 'userdata' naka set na ba sa session natin
         if(!isset($_SESSION['userdata'])) {
@@ -1206,6 +1207,25 @@ class BMISClass {
         
     }
 
+        public function count_total($table) {
+        $stmt = $this->connect()->prepare("SELECT COUNT(*) AS total FROM $table");
+        $stmt->execute();
+        $row = $stmt->fetch();
+        return $row['total'];
+    }
+
+    public function count_condition($table, $condition) {
+        $stmt = $this->connect()->prepare("SELECT COUNT(*) AS total FROM $table WHERE $condition");
+        $stmt->execute();
+        $row = $stmt->fetch();
+        return $row['total'];
+    }
+
+    public function get_data($query) {
+        $stmt = $this->connect()->prepare($query);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
 
     
 
